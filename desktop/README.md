@@ -82,6 +82,17 @@ node --test scripts/desktop-packaging.test.mjs scripts/speech-permissions.test.m
 `clipy-local-stt` needs `--no-default-features`: its default features build the sherpa-onnx engine, which CI skips because the macOS app uses Apple Speech.
 
 **Windows today.** CI does not run the Rust tests on Windows. It only runs `pnpm run build` and `cargo check --locked` in `desktop/src-tauri`, after setting `FFMPEG_DIR` (see FFmpeg above) and staging the FFmpeg DLLs, segmentation assets and sherpa-onnx (the `desktop-windows` job in `.github/workflows/ci.yml`). `scripts/test-rust.sh` is not supported on Windows.
+ From a PowerShell prompt in the `desktop` folder, with `FFMPEG_DIR` set and the staging scripts run as in the CI job:
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm tauri:icon
+pnpm run build
+node scripts/stage-ffmpeg-dlls.mjs
+node scripts/stage-segmentation-assets.mjs
+cd src-tauri
+cargo check --locked
+```
 
 The same list is in [CONTRIBUTING.md](../CONTRIBUTING.md#desktop-app).
 
