@@ -61,16 +61,29 @@ Security.
 
 ## Test it
 
-```bash
+Run these from the `desktop` folder. What runs where:
+
+**macOS only.** These need the FFmpeg framework that `pnpm setup:native-deps` downloads. On Linux and Windows that script does nothing, and `test-rust.sh` stops with "Missing native FFmpeg libraries".
+
+```
 pnpm exec tsc --noEmit
 bash scripts/test-rust.sh --locked --lib   # finds the FFmpeg framework for you
 node --test scripts/desktop-packaging.test.mjs scripts/speech-permissions.test.mjs
 ```
 
-`src-tauri/crates/clipy-local-moments` (moment selection),
-`src-tauri/crates/clipy-local-stt` (transcription) and
-`src-tauri/crates/clipy-local-edition` are separate crates with their own
-`cargo test`.
+**The three crates (they also pass on Linux).** `src-tauri/crates/clipy-local-edition`, `clipy-local-moments` (moment selection) and `clipy-local-stt` (transcription) are separate crates. CI runs them exactly like this:
+
+```
+(cd src-tauri/crates/clipy-local-edition && cargo test --locked)
+(cd src-tauri/crates/clipy-local-moments && cargo test --locked)
+(cd src-tauri/crates/clipy-local-stt && cargo test --locked --no-default-features)
+```
+
+`clipy-local-stt` needs `--no-default-features`: its default features build the sherpa-onnx engine, which CI skips because the macOS app uses Apple Speech.
+
+**Windows today.** CI does not run the Rust tests on Windows. It only runs `pnpm run build` and `cargo check --locked` in `desktop/src-tauri`, after setting `FFMPEG_DIR` (see FFmpeg above) and staging the FFmpeg DLLs, segmentation assets and sherpa-onnx (the `desktop-windows` job in `.github/workflows/ci.yml`). `scripts/test-rust.sh` is not supported on Windows.
+
+The same list is in [CONTRIBUTING.md](../CONTRIBUTING.md#desktop-app).
 
 ## Drive it from an agent
 
